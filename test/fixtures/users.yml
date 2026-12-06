@@ -1,0 +1,36 @@
+<% password_hash = Devise::Encryptor.digest(User, "password123") %>
+
+admin:
+  email: admin@ipt.pt
+  name: Admin User
+  department: Facilities
+  role: admin
+  encrypted_password: <%= password_hash %>
+
+dispatcher:
+  email: dispatcher@ipt.pt
+  name: Dispatcher User
+  department: Operations
+  role: dispatcher
+  encrypted_password: <%= password_hash %>
+
+maintenance:
+  email: maintenance@ipt.pt
+  name: Maintenance Tech
+  department: Maintenance
+  role: maintenance
+  encrypted_password: <%= password_hash %>
+
+member:
+  email: member@ipt.pt
+  name: Campus Member
+  department: Informatics
+  role: member
+  encrypted_password: <%= password_hash %>
+
+other_member:
+  email: student@ipt.pt
+  name: Other Student
+  department: Engineering
+  role: member
+  encrypted_password: <%= password_hash %>

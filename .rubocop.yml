@@ -19,6 +19,30 @@ Style/Documentation:
 Style/FrozenStringLiteralComment:
   Enabled: false
 
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Rails/I18nLocaleTexts:
+  Enabled: false
+
+Rails/StrongParametersExpect:
+  Enabled: false
+
+Rails/Output:
+  Exclude:
+    - "db/seeds.rb"
+
+Minitest/MultipleAssertions:
+  Enabled: false
+
+Layout/LineLength:
+  Max: 120
+  Exclude:
+    - "config/initializers/devise.rb"
+
+Metrics/ClassLength:
+  Max: 150
+
 Metrics/BlockLength:
   Exclude:
     - "test/**/*"

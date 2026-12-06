@@ -1,0 +1,53 @@
+<% content_for :title, "Campus Buildings - Admin" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Campus Buildings</h1>
+    <p class="text-muted mb-0">Manage IPT Tomar campus buildings and their default map coordinates.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <%= link_to "Users & Roles", admin_users_path, class: "btn btn-outline-secondary" %>
+    <%= link_to new_admin_building_path, class: "btn btn-primary" do %>
+      <i class="bi bi-plus-circle me-1"></i> Add Building
+    <% end %>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small text-muted">
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>Coordinates</th>
+          <th class="text-center">Active Issues</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @buildings.each do |building| %>
+          <tr>
+            <td class="fw-bold"><%= building.code %></td>
+            <td>
+              <div class="fw-semibold"><%= building.name %></div>
+              <div class="small text-muted"><%= truncate(building.description.to_s, length: 80) %></div>
+            </td>
+            <td class="small"><code><%= building.latitude %>, <%= building.longitude %></code></td>
+            <td class="text-center">
+              <span class="badge bg-light text-dark border"><%= building.open_issues_count %></span>
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-2">
+                <%= link_to "Edit", edit_admin_building_path(building), class: "btn btn-sm btn-outline-secondary" %>
+                <%= button_to "Delete", admin_building_path(building), method: :delete,
+                              class: "btn btn-sm btn-outline-danger",
+                              data: { turbo_confirm: "Delete building #{building.code}?" } %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

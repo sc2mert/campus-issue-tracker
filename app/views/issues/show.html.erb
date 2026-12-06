@@ -1,0 +1,261 @@
+<% content_for :title, "#{@issue.title} - IPT Campus Issue Tracker" %>
+
+<div class="mb-3 d-flex justify-content-between align-items-center">
+  <%= link_to issues_path, class: "text-decoration-none small" do %>
+    <i class="bi bi-arrow-left me-1"></i> Back to Issues
+  <% end %>
+  <div class="d-flex gap-2">
+    <% if policy(@issue).edit? %>
+      <%= link_to edit_issue_path(@issue), class: "btn btn-sm btn-outline-secondary" do %>
+        <i class="bi bi-pencil me-1"></i> Edit
+      <% end %>
+    <% end %>
+    <% if policy(@issue).destroy? %>
+      <%= button_to issue_path(@issue), method: :delete,
+                    class: "btn btn-sm btn-outline-danger",
+                    data: { turbo_confirm: "Are you sure you want to delete this issue?" } do %>
+        <i class="bi bi-trash me-1"></i> Delete
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="badge <%= status_badge_class(@issue.status) %>"><%= status_label(@issue.status) %></span>
+          <span class="badge <%= priority_badge_class(@issue.priority) %>"><%= @issue.priority.titleize %> Priority</span>
+          <span class="badge bg-light text-dark border">
+            <i class="bi <%= category_icon(@issue.category) %> me-1"></i><%= category_label(@issue.category) %>
+          </span>
+          <% unless @issue.public_visibility? %>
+            <span class="badge bg-dark text-white">Internal Only</span>
+          <% end %>
+        </div>
+
+        <h1 class="h3 fw-bold mb-2"><%= @issue.title %></h1>
+
+        <div class="text-muted small mb-4">
+          <i class="bi bi-building me-1"></i><%= @issue.building.display_name %>
+          &middot;
+          <i class="bi bi-geo-alt me-1"></i><%= @issue.location %>
+          &middot;
+          <i class="bi bi-person me-1"></i>Reported by <%= @issue.reporter.name %>
+          &middot;
+          <%= @issue.created_at.strftime("%b %d, %Y %H:%M") %>
+        </div>
+
+        <div class="mb-4">
+          <h2 class="h6 fw-semibold text-uppercase text-muted">Description</h2>
+          <p class="mb-0" style="white-space: pre-line;"><%= @issue.description %></p>
+        </div>
+
+        <% if @issue.photos.attached? %>
+          <div class="mb-4">
+            <h2 class="h6 fw-semibold text-uppercase text-muted mb-2">Attached Photos</h2>
+            <div class="row g-2">
+              <% @issue.photos.each do |photo| %>
+                <div class="col-6 col-md-4">
+                  <%= link_to url_for(photo), target: "_blank", rel: "noopener" do %>
+                    <%= image_tag url_for(photo), class: "issue-photo-thumb border", alt: "Issue photo" %>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 border-top">
+          <div class="small text-muted">
+            <% if @issue.resolved_at.present? %>
+              <i class="bi bi-check-circle text-success me-1"></i>
+              Resolved on <%= @issue.resolved_at.strftime("%b %d, %Y %H:%M") %>
+              (<%= @issue.resolution_hours %>h)
+            <% elsif @issue.scheduled_for.present? %>
+              <i class="bi bi-calendar-event me-1"></i>
+              Scheduled for <%= @issue.scheduled_for.strftime("%b %d, %Y") %>
+            <% end %>
+          </div>
+
+          <div>
+            <% if user_signed_in? %>
+              <% if @issue.upvoted_by?(current_user) %>
+                <%= button_to issue_upvote_path(@issue), method: :delete, class: "btn btn-primary btn-sm" do %>
+                  <i class="bi bi-hand-thumbs-up-fill me-1"></i> Upvoted (<%= @issue.upvotes_count %>)
+                <% end %>
+              <% else %>
+                <%= button_to issue_upvote_path(@issue), method: :post, class: "btn btn-outline-primary btn-sm" do %>
+                  <i class="bi bi-hand-thumbs-up me-1"></i> Upvote (<%= @issue.upvotes_count %>)
+                <% end %>
+              <% end %>
+            <% else %>
+              <%= link_to new_user_session_path, class: "btn btn-outline-primary btn-sm" do %>
+                <i class="bi bi-hand-thumbs-up me-1"></i> Upvotes (<%= @issue.upvotes_count %>)
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-0 pt-3 pb-2">
+        <h2 class="h5 fw-semibold mb-0">Comments &amp; Updates</h2>
+      </div>
+      <div class="card-body">
+        <% public_comments = @comments.reject(&:internal?) %>
+        <% if public_comments.any? %>
+          <div class="vstack gap-3 mb-4">
+            <% public_comments.each do |comment| %>
+              <div class="p-3 bg-light rounded border">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <div class="small fw-semibold">
+                    <%= comment.user.name %>
+                    <span class="badge <%= role_badge_class(comment.user.role) %> ms-1"><%= comment.user.role.titleize %></span>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="text-muted small"><%= comment.created_at.strftime("%b %d, %H:%M") %></span>
+                    <% if policy(comment).destroy? %>
+                      <%= button_to issue_comment_path(@issue, comment), method: :delete,
+                                    class: "btn btn-link btn-sm text-danger p-0",
+                                    data: { turbo_confirm: "Delete this comment?" } do %>
+                        <i class="bi bi-trash"></i>
+                      <% end %>
+                    <% end %>
+                  </div>
+                </div>
+                <p class="mb-0 small" style="white-space: pre-line;"><%= comment.body %></p>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="text-muted small mb-4">No public updates posted yet.</p>
+        <% end %>
+
+        <% if user_signed_in? %>
+          <%= form_with model: [@issue, @comment], local: true do |f| %>
+            <div class="mb-2">
+              <%= f.label :body, "Add a comment", class: "form-label small fw-medium" %>
+              <%= f.text_area :body, rows: 3, class: "form-control", placeholder: "Share an update or extra context..." %>
+            </div>
+            <% if current_user.staff? %>
+              <div class="mb-3 form-check">
+                <%= f.check_box :internal, class: "form-check-input" %>
+                <%= f.label :internal, "Internal work note (visible only to maintenance & admin staff)",
+                            class: "form-check-label small text-muted" %>
+              </div>
+            <% end %>
+            <%= f.submit "Post Comment", class: "btn btn-primary btn-sm" %>
+          <% end %>
+        <% else %>
+          <div class="alert alert-light border small mb-0">
+            <%= link_to "Sign in", new_user_session_path %> to leave a comment or upvote this issue.
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <% if current_user&.staff? %>
+      <% internal_comments = @comments.select(&:internal?) %>
+      <div class="card border-warning-subtle shadow-sm">
+        <div class="card-header bg-warning-subtle text-warning-emphasis border-0">
+          <i class="bi bi-lock-fill me-1"></i>
+          <strong>Internal Staff Work Notes</strong> (<%= internal_comments.size %>)
+        </div>
+        <div class="card-body">
+          <% if internal_comments.any? %>
+            <div class="vstack gap-2">
+              <% internal_comments.each do |note| %>
+                <div class="p-3 bg-light rounded border border-warning-subtle">
+                  <div class="d-flex justify-content-between align-items-center mb-1 small">
+                    <strong><%= note.user.name %></strong>
+                    <span class="text-muted"><%= note.created_at.strftime("%b %d, %H:%M") %></span>
+                  </div>
+                  <p class="mb-0 small"><%= note.body %></p>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-muted small mb-0">No internal work notes recorded yet.</p>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-0 pt-3 pb-2">
+        <h2 class="h6 fw-semibold mb-0">Issue Location</h2>
+      </div>
+      <div class="card-body">
+        <% if @issue.latitude.present? && @issue.longitude.present? %>
+          <div data-controller="map"
+               data-map-markers-value="<%= map_markers_json([@issue]) %>"
+               data-map-center-lat-value="<%= @issue.latitude %>"
+               data-map-center-lng-value="<%= @issue.longitude %>">
+            <div data-map-target="canvas" class="campus-map campus-map-compact"></div>
+          </div>
+          <div class="small text-muted mt-2">
+            Coordinates: <code><%= @issue.latitude %>, <%= @issue.longitude %></code>
+          </div>
+        <% else %>
+          <p class="text-muted small mb-0">No coordinates recorded.</p>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-0 pt-3 pb-2">
+        <h2 class="h6 fw-semibold mb-0">Assignment &amp; Operations</h2>
+      </div>
+      <div class="card-body small">
+        <dl class="row mb-0">
+          <dt class="col-5 text-muted">Assignee</dt>
+          <dd class="col-7"><%= @issue.assignee&.name || "Unassigned" %></dd>
+
+          <dt class="col-5 text-muted">Scheduled</dt>
+          <dd class="col-7"><%= @issue.scheduled_for&.strftime("%b %d, %Y") || "Not scheduled" %></dd>
+
+          <dt class="col-5 text-muted">Reporter</dt>
+          <dd class="col-7 mb-0"><%= @issue.reporter.name %></dd>
+        </dl>
+
+        <% if policy(@issue).update_status? %>
+          <hr>
+          <%= form_with model: @issue, url: update_status_issue_path(@issue), method: :patch, class: "mb-3" do |f| %>
+            <%= f.label :status, "Update Status", class: "form-label fw-semibold" %>
+            <div class="input-group input-group-sm">
+              <%= f.select :status, Issue::STATUSES.map { |s| [status_label(s), s] }, {}, class: "form-select" %>
+              <%= f.submit "Update", class: "btn btn-primary" %>
+            </div>
+          <% end %>
+        <% end %>
+
+        <% if policy(@issue).assign? %>
+          <%= form_with model: @issue, url: assign_issue_path(@issue), method: :patch do |f| %>
+            <div class="mb-2">
+              <%= f.label :assignee_id, "Assign Technician", class: "form-label fw-semibold" %>
+              <%= f.select :assignee_id,
+                           options_for_select([["Unassigned", ""]] + @staff_members.map { |u| ["#{u.name} (#{u.role})", u.id] }, @issue.assignee_id),
+                           {}, class: "form-select form-select-sm" %>
+            </div>
+            <div class="mb-2">
+              <%= f.label :priority, "Priority", class: "form-label fw-semibold" %>
+              <%= f.select :priority, Issue::PRIORITIES.map { |p| [p.titleize, p] }, {}, class: "form-select form-select-sm" %>
+            </div>
+            <div class="mb-3">
+              <%= f.label :scheduled_for, "Target Date", class: "form-label fw-semibold" %>
+              <%= f.date_field :scheduled_for, class: "form-control form-control-sm" %>
+            </div>
+            <div class="d-grid">
+              <%= f.submit "Save Assignment", class: "btn btn-success btn-sm" %>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

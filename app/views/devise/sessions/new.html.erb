@@ -1,0 +1,76 @@
+<div class="row justify-content-center py-4">
+  <div class="col-md-7 col-lg-5">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4 p-md-5">
+        <div class="text-center mb-4">
+          <span class="badge bg-primary-subtle text-primary-emphasis mb-2 px-3 py-2">
+            <i class="bi bi-shield-lock me-1"></i> Campus Authentication
+          </span>
+          <h2 class="h3 fw-bold mb-1">Sign in</h2>
+          <p class="text-muted small mb-0">Access IPT Campus Issue Tracker</p>
+        </div>
+
+        <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+          <div class="mb-3">
+            <%= f.label :email, class: "form-label fw-medium" %>
+            <%= f.email_field :email, autofocus: true, autocomplete: "email",
+                                       class: "form-control", placeholder: "name@ipt.pt" %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :password, class: "form-label fw-medium" %>
+            <%= f.password_field :password, autocomplete: "current-password",
+                                            class: "form-control", placeholder: "Enter your password" %>
+          </div>
+
+          <% if devise_mapping.rememberable? %>
+            <div class="mb-3 form-check">
+              <%= f.check_box :remember_me, class: "form-check-input" %>
+              <%= f.label :remember_me, class: "form-check-label text-muted" %>
+            </div>
+          <% end %>
+
+          <div class="d-grid">
+            <%= f.submit "Sign in", class: "btn btn-primary btn-lg" %>
+          </div>
+        <% end %>
+
+        <div class="position-relative my-4">
+          <hr>
+          <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted small">
+            or continue with
+          </span>
+        </div>
+
+        <div class="d-grid">
+          <%= button_to user_entra_id_omniauth_authorize_path,
+                        method: :post,
+                        class: "btn btn-outline-dark",
+                        data: { turbo: false } do %>
+            <i class="bi bi-microsoft me-2"></i> Sign in with Microsoft (@ipt.pt)
+          <% end %>
+        </div>
+
+        <div class="mt-4 text-center small">
+          <%= render "devise/shared/links" %>
+        </div>
+      </div>
+    </div>
+
+    <% if Rails.env.development? %>
+      <div class="card border-info-subtle bg-info-subtle bg-opacity-25 mt-3">
+        <div class="card-body py-3 px-4 small">
+          <div class="fw-semibold text-info-emphasis mb-2">
+            <i class="bi bi-info-circle me-1"></i> Demo Accounts (Password: <code>password123</code>)
+          </div>
+          <div class="row g-1 text-muted">
+            <div class="col-6"><code>member@ipt.pt</code> (Member)</div>
+            <div class="col-6"><code>maintenance@ipt.pt</code> (Staff)</div>
+            <div class="col-6"><code>dispatcher@ipt.pt</code> (Dispatcher)</div>
+            <div class="col-6"><code>admin@ipt.pt</code> (Admin)</div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

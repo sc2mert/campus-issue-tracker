@@ -1,0 +1,8 @@
+<% content_for :title, "Edit Building - Admin" %>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <h1 class="h3 fw-bold mb-4">Edit <%= @building.display_name %></h1>
+    <%= render "form", building: @building %>
+  </div>
+</div>

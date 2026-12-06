@@ -1,0 +1,186 @@
+<% content_for :title, "Dashboard - IPT Campus Issue Tracker" %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Campus Maintenance &amp; Issue Overview</h1>
+    <p class="text-muted mb-0">Transparent tracking of campus facilities, IT, cleaning, and safety reports.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <%= link_to map_issues_path, class: "btn btn-outline-primary" do %>
+      <i class="bi bi-geo-alt me-1"></i> Full Campus Map
+    <% end %>
+    <% if user_signed_in? %>
+      <%= link_to new_issue_path, class: "btn btn-primary" do %>
+        <i class="bi bi-plus-circle me-1"></i> Report Issue
+      <% end %>
+    <% else %>
+      <%= link_to new_user_session_path, class: "btn btn-primary" do %>
+        <i class="bi bi-box-arrow-in-right me-1"></i> Sign in to Report
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm kpi-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-medium">Total Reports</span>
+          <i class="bi bi-clipboard-data text-primary fs-5"></i>
+        </div>
+        <div class="display-6 fw-bold"><%= @total_count %></div>
+        <div class="small text-muted"><%= @buildings.count %> campus buildings monitored</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm kpi-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-medium">Open</span>
+          <i class="bi bi-exclamation-circle text-danger fs-5"></i>
+        </div>
+        <div class="display-6 fw-bold text-danger"><%= @open_count %></div>
+        <div class="small text-muted"><%= @urgent_count %> high/critical active</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm kpi-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-medium">In Progress</span>
+          <i class="bi bi-wrench-adjustable text-warning fs-5"></i>
+        </div>
+        <div class="display-6 fw-bold text-warning-emphasis"><%= @in_progress_count %></div>
+        <div class="small text-muted">Currently being addressed</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm kpi-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-medium">Resolved &amp; Closed</span>
+          <i class="bi bi-check2-circle text-success fs-5"></i>
+        </div>
+        <div class="display-6 fw-bold text-success"><%= @resolved_count %></div>
+        <div class="small text-muted">Completed maintenance cases</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white border-0 pt-3 pb-0 d-flex justify-content-between align-items-center">
+        <div>
+          <h2 class="h5 fw-semibold mb-0">Active Campus Issues Map</h2>
+          <p class="text-muted small mb-0">Click a pin to inspect location details and status.</p>
+        </div>
+        <div class="d-flex gap-2 small">
+          <span class="badge bg-danger-subtle text-danger-emphasis">Open</span>
+          <span class="badge bg-warning-subtle text-warning-emphasis">In Progress</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div data-controller="map"
+             data-map-markers-value="<%= map_markers_json(@map_issues) %>">
+          <div data-map-target="canvas" class="campus-map"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white border-0 pt-3 pb-2 d-flex justify-content-between align-items-center">
+        <h2 class="h5 fw-semibold mb-0">Top Upvoted Active</h2>
+        <%= link_to "Browse all", issues_path(sort: "most_upvoted"), class: "small text-decoration-none" %>
+      </div>
+      <div class="list-group list-group-flush">
+        <% if @top_upvoted_issues.any? %>
+          <% @top_upvoted_issues.each do |issue| %>
+            <%= link_to issue_path(issue), class: "list-group-item list-group-item-action py-3" do %>
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <div class="fw-semibold text-dark"><%= issue.title %></div>
+                  <div class="small text-muted">
+                    <i class="bi bi-building me-1"></i><%= issue.building.code %> &middot; <%= issue.location %>
+                  </div>
+                </div>
+                <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill">
+                  <i class="bi bi-hand-thumbs-up-fill me-1"></i><%= issue.upvotes_count %>
+                </span>
+              </div>
+            <% end %>
+          <% end %>
+        <% else %>
+          <div class="list-group-item text-muted small py-4 text-center">No active issues right now.</div>
+        <% end %>
+      </div>
+      <div class="card-footer bg-white border-top-0 pt-2 pb-3">
+        <div class="small fw-semibold text-muted mb-2">By Category</div>
+        <div class="d-flex flex-wrap gap-2">
+          <% Issue::CATEGORIES.each do |cat| %>
+            <%= link_to issues_path(category: cat), class: "badge text-bg-light border text-decoration-none" do %>
+              <i class="bi <%= category_icon(cat) %> me-1"></i>
+              <%= category_label(cat) %> (<%= @category_counts[cat] || 0 %>)
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white border-0 pt-3 pb-2 d-flex justify-content-between align-items-center">
+    <h2 class="h5 fw-semibold mb-0">Recent Reports</h2>
+    <%= link_to "View all issues", issues_path, class: "btn btn-sm btn-outline-primary" %>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small text-muted">
+        <tr>
+          <th>Issue</th>
+          <th>Category</th>
+          <th>Building &amp; Location</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th class="text-end">Upvotes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @recent_issues.each do |issue| %>
+          <tr>
+            <td>
+              <%= link_to issue.title, issue_path(issue), class: "fw-semibold text-decoration-none" %>
+              <div class="small text-muted">Reported <%= time_ago_in_words(issue.created_at) %> ago</div>
+            </td>
+            <td>
+              <span class="small text-muted">
+                <i class="bi <%= category_icon(issue.category) %> me-1"></i><%= category_label(issue.category) %>
+              </span>
+            </td>
+            <td class="small">
+              <span class="fw-medium"><%= issue.building.code %></span> &middot; <%= issue.location %>
+            </td>
+            <td>
+              <span class="badge <%= priority_badge_class(issue.priority) %>"><%= issue.priority.titleize %></span>
+            </td>
+            <td>
+              <span class="badge <%= status_badge_class(issue.status) %>"><%= status_label(issue.status) %></span>
+            </td>
+            <td class="text-end fw-semibold"><%= issue.upvotes_count %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

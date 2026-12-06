@@ -1,0 +1,13 @@
+building_a:
+  code: A
+  name: Building A - Central
+  description: Main reception and auditoriums
+  latitude: 39.600150
+  longitude: -8.389520
+
+building_b:
+  code: B
+  name: Building B - Labs
+  description: Engineering and computer labs
+  latitude: 39.600620
+  longitude: -8.388740

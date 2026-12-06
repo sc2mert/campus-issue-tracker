@@ -1,0 +1,43 @@
+<%= form_with model: [:admin, building], local: true do |f| %>
+  <% if building.errors.any? %>
+    <div class="alert alert-danger" role="alert">
+      <ul class="mb-0 small ps-3">
+        <% building.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <%= f.label :code, "Building Code", class: "form-label fw-medium" %>
+      <%= f.text_field :code, class: "form-control #{'is-invalid' if building.errors[:code].any?}", placeholder: "e.g., B" %>
+    </div>
+    <div class="col-md-8">
+      <%= f.label :name, "Building Name", class: "form-label fw-medium" %>
+      <%= f.text_field :name, class: "form-control #{'is-invalid' if building.errors[:name].any?}", placeholder: "e.g., Building B - Engineering Labs" %>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :description, class: "form-label fw-medium" %>
+    <%= f.text_area :description, rows: 3, class: "form-control" %>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <%= f.label :latitude, class: "form-label fw-medium" %>
+      <%= f.number_field :latitude, step: "0.000001", class: "form-control #{'is-invalid' if building.errors[:latitude].any?}" %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :longitude, class: "form-label fw-medium" %>
+      <%= f.number_field :longitude, step: "0.000001", class: "form-control #{'is-invalid' if building.errors[:longitude].any?}" %>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2">
+    <%= link_to "Cancel", admin_buildings_path, class: "btn btn-outline-secondary" %>
+    <%= f.submit class: "btn btn-primary" %>
+  </div>
+<% end %>
