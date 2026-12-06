@@ -27,7 +27,7 @@ class IssuesTest < ApplicationSystemTestCase
     assert_selector ".is-invalid"
 
     fill_in "Issue Title", with: "Door hinge broken in Lab B"
-    select "Building B - Labs", from: "Building"
+    select "B - Building B - Labs", from: "Building"
     fill_in "Specific Room / Area", with: "Lab B.2.01"
     fill_in "Description", with: "The main lab entrance hinge is bent and prevents the door from latching."
     click_on "Submit Issue Report"
