@@ -5,7 +5,7 @@ module Users
     def entra_id
       auth = request.env["omniauth.auth"]
 
-      unless auth&.info&.email&.downcase&.ends_with?("@ipt.pt")
+      unless ipt_email?(auth)
         redirect_to new_user_session_path, alert: "Only @ipt.pt institutional accounts are allowed."
         return
       end
@@ -23,6 +23,13 @@ module Users
 
     def failure
       redirect_to root_path, alert: "Authentication failed: #{failure_message}"
+    end
+
+    private
+
+    def ipt_email?(auth)
+      email = auth&.info&.email
+      email.present? && email.downcase.end_with?("@ipt.pt")
     end
   end
 end

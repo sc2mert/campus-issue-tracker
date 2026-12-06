@@ -100,7 +100,8 @@ end
 issues_data = [
   {
     title: "Air conditioning unit leaking in Lab B.1.04",
-    description: "Water is dripping onto the floor near the back row workstations whenever the HVAC runs above medium fan speed.",
+    description: "Water is dripping onto the floor near the back row workstations whenever the HVAC runs " \
+                 "above medium fan speed.",
     location: "Lab B.1.04",
     category: "maintenance",
     priority: "high",
@@ -188,7 +189,8 @@ issues_data = [
   },
   {
     title: "Card reader not unlocking Lab H.2.08 after 19:00",
-    description: "Authorized MSc students receive a red error LED when tapping valid campus ID cards after evening hours.",
+    description: "Authorized MSc students receive a red error LED when tapping valid campus ID cards " \
+                 "after evening hours.",
     location: "Lab H.2.08 Entrance",
     category: "security",
     priority: "high",
@@ -281,10 +283,6 @@ created_issues = issues_data.map do |attrs|
   if issue.new_record?
     issue.assign_attributes(attrs)
     issue.save!
-    issue.update_columns(
-      created_at: attrs[:created_at],
-      resolved_at: attrs[:resolved_at]
-    )
   end
   issue
 end

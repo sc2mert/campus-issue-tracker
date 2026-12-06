@@ -36,7 +36,19 @@ module Api
       end
 
       def serialize_issue(issue, include_details: false)
-        payload = {
+        payload = base_issue_payload(issue)
+        return payload unless include_details
+
+        payload.merge(
+          description: issue.description,
+          reporter: issue.reporter.name,
+          assignee: issue.assignee&.name,
+          scheduled_for: issue.scheduled_for&.iso8601
+        )
+      end
+
+      def base_issue_payload(issue)
+        {
           id: issue.id,
           title: issue.title,
           category: issue.category,
@@ -46,23 +58,10 @@ module Api
           latitude: issue.latitude&.to_f,
           longitude: issue.longitude&.to_f,
           upvotes_count: issue.upvotes_count,
-          building: {
-            id: issue.building.id,
-            code: issue.building.code,
-            name: issue.building.name
-          },
+          building: { id: issue.building.id, code: issue.building.code, name: issue.building.name },
           created_at: issue.created_at.iso8601,
           resolved_at: issue.resolved_at&.iso8601
         }
-
-        if include_details
-          payload[:description] = issue.description
-          payload[:reporter] = issue.reporter.name
-          payload[:assignee] = issue.assignee&.name
-          payload[:scheduled_for] = issue.scheduled_for&.iso8601
-        end
-
-        payload
       end
     end
   end

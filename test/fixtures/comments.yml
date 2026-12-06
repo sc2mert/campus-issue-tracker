@@ -1,0 +1,11 @@
+public_comment:
+  issue: broken_projector
+  user: other_member
+  internal: false
+  body: Confirmed that this happened during this morning's class as well.
+
+staff_note:
+  issue: broken_projector
+  user: maintenance
+  internal: true
+  body: Replacement HDMI extender ordered from IT warehouse.

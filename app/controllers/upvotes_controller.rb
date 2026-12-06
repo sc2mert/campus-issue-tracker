@@ -7,9 +7,9 @@ class UpvotesController < ApplicationController
     authorize upvote
 
     if upvote.save
-      redirect_back fallback_location: @issue, notice: "Upvote recorded."
+      redirect_back_or_to(@issue, notice: "Upvote recorded.")
     else
-      redirect_back fallback_location: @issue, alert: upvote.errors.full_messages.to_sentence
+      redirect_back_or_to(@issue, alert: upvote.errors.full_messages.to_sentence)
     end
   end
 
@@ -17,7 +17,7 @@ class UpvotesController < ApplicationController
     upvote = @issue.issue_upvotes.find_by!(user: current_user)
     authorize upvote
     upvote.destroy
-    redirect_back fallback_location: @issue, notice: "Upvote removed.", status: :see_other
+    redirect_back_or_to(@issue, notice: "Upvote removed.", status: :see_other)
   end
 
   private
