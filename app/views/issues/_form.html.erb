@@ -1,0 +1,135 @@
+<%= form_with model: issue, local: true,
+              data: { controller: "map", map_picker_value: true,
+                      map_center_lat_value: issue.latitude || 39.6001,
+                      map_center_lng_value: issue.longitude || -8.3895 } do |f| %>
+  <% if issue.errors.any? %>
+    <div class="alert alert-danger" role="alert">
+      <h6 class="alert-heading fw-semibold mb-2">
+        <%= pluralize(issue.errors.count, "error") %> prevented saving this issue:
+      </h6>
+      <ul class="mb-0 small ps-3">
+        <% issue.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="mb-3">
+        <%= f.label :title, "Issue Title", class: "form-label fw-medium" %>
+        <%= f.text_field :title,
+                         class: "form-control #{'is-invalid' if issue.errors[:title].any?}",
+                         placeholder: "e.g., Broken projector in Room H.1.04" %>
+        <% if issue.errors[:title].any? %>
+          <div class="invalid-feedback"><%= issue.errors[:title].to_sentence %></div>
+        <% end %>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <%= f.label :category, class: "form-label fw-medium" %>
+          <%= f.select :category,
+                       Issue::CATEGORIES.map { |c| [category_label(c), c] },
+                       {}, class: "form-select #{'is-invalid' if issue.errors[:category].any?}" %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :building_id, "Building", class: "form-label fw-medium" %>
+          <%= f.select :building_id,
+                       options_for_select(
+                         @buildings.map { |b| [b.display_name, b.id, { "data-lat": b.latitude, "data-lng": b.longitude }] },
+                         issue.building_id
+                       ),
+                       { prompt: "Select a building" },
+                       class: "form-select #{'is-invalid' if issue.errors[:building].any? || issue.errors[:building_id].any?}",
+                       data: { map_target: "buildingSelect", action: "change->map#selectBuilding" } %>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :location, "Specific Room / Area", class: "form-label fw-medium" %>
+        <%= f.text_field :location,
+                         class: "form-control #{'is-invalid' if issue.errors[:location].any?}",
+                         placeholder: "e.g., Room B.2.10, Main Corridor 2nd Floor" %>
+        <% if issue.errors[:location].any? %>
+          <div class="invalid-feedback"><%= issue.errors[:location].to_sentence %></div>
+        <% end %>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :description, class: "form-label fw-medium" %>
+        <%= f.text_area :description, rows: 5,
+                        class: "form-control #{'is-invalid' if issue.errors[:description].any?}",
+                        placeholder: "Describe what happened, safety impact, and any helpful details..." %>
+        <% if issue.errors[:description].any? %>
+          <div class="invalid-feedback"><%= issue.errors[:description].to_sentence %></div>
+        <% end %>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :photos, "Attach Photos (PNG, JPEG, WebP - up to 5 files, 5 MB each)", class: "form-label fw-medium" %>
+        <%= f.file_field :photos, multiple: true, accept: "image/png,image/jpeg,image/webp", class: "form-control" %>
+      </div>
+
+      <div class="mb-3 form-check">
+        <%= f.check_box :public_visibility, class: "form-check-input" %>
+        <%= f.label :public_visibility, "Visible on the public campus dashboard and map", class: "form-check-label" %>
+      </div>
+
+      <% if current_user.staff? %>
+        <div class="card bg-light border mb-3">
+          <div class="card-body">
+            <h3 class="h6 fw-semibold mb-3">Staff Operations Fields</h3>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <%= f.label :status, class: "form-label small fw-medium" %>
+                <%= f.select :status, Issue::STATUSES.map { |s| [status_label(s), s] }, {}, class: "form-select form-select-sm" %>
+              </div>
+              <% if current_user.can_triage? %>
+                <div class="col-md-6">
+                  <%= f.label :priority, class: "form-label small fw-medium" %>
+                  <%= f.select :priority, Issue::PRIORITIES.map { |p| [p.titleize, p] }, {}, class: "form-select form-select-sm" %>
+                </div>
+                <div class="col-md-6">
+                  <%= f.label :assignee_id, "Assignee", class: "form-label small fw-medium" %>
+                  <%= f.select :assignee_id,
+                               options_for_select([["Unassigned", ""]] + (@staff_members || []).map { |u| [u.name, u.id] }, issue.assignee_id),
+                               {}, class: "form-select form-select-sm" %>
+                </div>
+              <% end %>
+              <div class="col-md-6">
+                <%= f.label :scheduled_for, class: "form-label small fw-medium" %>
+                <%= f.date_field :scheduled_for, class: "form-control form-control-sm" %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="col-lg-5">
+      <label class="form-label fw-medium">Pin Exact Location on Campus Map</label>
+      <p class="small text-muted mb-2">Select a building or click/drag the pin on the map.</p>
+      <div data-map-target="canvas" class="campus-map campus-map-compact border mb-3"></div>
+      <div class="row g-2">
+        <div class="col-6">
+          <%= f.label :latitude, class: "form-label small text-muted mb-1" %>
+          <%= f.number_field :latitude, step: "0.000001", class: "form-control form-control-sm",
+                             data: { map_target: "latInput" } %>
+        </div>
+        <div class="col-6">
+          <%= f.label :longitude, class: "form-label small text-muted mb-1" %>
+          <%= f.number_field :longitude, step: "0.000001", class: "form-control form-control-sm",
+                             data: { map_target: "lngInput" } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2 pt-3 border-top mt-4">
+    <%= link_to "Cancel", issue.persisted? ? issue_path(issue) : issues_path, class: "btn btn-outline-secondary" %>
+    <%= f.submit issue.persisted? ? "Update Issue" : "Submit Issue Report", class: "btn btn-primary px-4" %>
+  </div>
+<% end %>

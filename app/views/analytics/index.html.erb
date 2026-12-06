@@ -1,0 +1,169 @@
+<% content_for :title, "SIGQ Analytics - IPT Campus Issue Tracker" %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">SIGQ Maintenance Analytics</h1>
+    <p class="text-muted mb-0">Quantitative indicators supporting campus quality audits and preventive planning.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <%= link_to api_v1_metrics_path, target: "_blank", rel: "noopener", class: "btn btn-outline-primary" do %>
+      <i class="bi bi-braces me-1"></i> JSON Metrics API
+    <% end %>
+    <%= link_to analytics_export_path, class: "btn btn-primary" do %>
+      <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export SIGQ CSV
+    <% end %>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted">Total Tracked Issues</div>
+        <div class="display-6 fw-bold"><%= @total_issues %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted">Resolution Rate</div>
+        <div class="display-6 fw-bold text-success"><%= @resolution_rate %>%</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted">Avg Resolution Time</div>
+        <div class="display-6 fw-bold text-primary"><%= @avg_resolution_hours %>h</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted">Active Backlog</div>
+        <div class="display-6 fw-bold text-danger"><%= @open_issues + @in_progress_issues %></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white border-0 pt-3">
+        <h2 class="h5 fw-semibold mb-0">Breakdown by Category</h2>
+      </div>
+      <div class="card-body">
+        <% Issue::CATEGORIES.each do |category| %>
+          <% count = @by_category[category] || 0 %>
+          <% pct = @total_issues.positive? ? ((count.to_f / @total_issues) * 100).round : 0 %>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <span><i class="bi <%= category_icon(category) %> me-1"></i><%= category_label(category) %></span>
+              <strong><%= count %> (<%= pct %>%)</strong>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div class="progress-bar bg-primary" style="width: <%= pct %>%"></div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white border-0 pt-3">
+        <h2 class="h5 fw-semibold mb-0">Breakdown by Status &amp; Priority</h2>
+      </div>
+      <div class="card-body">
+        <div class="mb-4">
+          <div class="small fw-semibold text-muted mb-2">Status Distribution</div>
+          <% Issue::STATUSES.each do |st| %>
+            <% count = @by_status[st] || 0 %>
+            <% pct = @total_issues.positive? ? ((count.to_f / @total_issues) * 100).round : 0 %>
+            <div class="d-flex justify-content-between small mb-1">
+              <span><%= status_label(st) %></span>
+              <span><%= count %> (<%= pct %>%)</span>
+            </div>
+            <div class="progress mb-2" style="height: 6px;">
+              <div class="progress-bar bg-success" style="width: <%= pct %>%"></div>
+            </div>
+          <% end %>
+        </div>
+
+        <div>
+          <div class="small fw-semibold text-muted mb-2">Priority Distribution</div>
+          <div class="d-flex flex-wrap gap-2">
+            <% Issue::PRIORITIES.each do |prio| %>
+              <span class="badge <%= priority_badge_class(prio) %> px-3 py-2">
+                <%= prio.titleize %>: <%= @by_priority[prio] || 0 %>
+              </span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-0 pt-3">
+        <h2 class="h5 fw-semibold mb-0">Issues by Building</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light small text-muted">
+            <tr>
+              <th>Code</th>
+              <th>Building</th>
+              <th class="text-end">Total Issues</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @by_building.each do |code, name, count| %>
+              <tr>
+                <td class="fw-semibold"><%= code %></td>
+                <td><%= name %></td>
+                <td class="text-end fw-semibold"><%= count %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-0 pt-3">
+        <h2 class="h5 fw-semibold mb-0">Staff Workload</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light small text-muted">
+            <tr>
+              <th>Staff Member</th>
+              <th>Role</th>
+              <th class="text-end">Assigned Issues</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @by_assignee.each do |name, role, count| %>
+              <tr>
+                <td class="fw-semibold"><%= name %></td>
+                <td><span class="badge bg-light text-dark border"><%= role.to_s.titleize %></span></td>
+                <td class="text-end fw-semibold"><%= count %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,53 @@
+<% content_for :title, "Users & Roles - Admin" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Users &amp; Role Management</h1>
+    <p class="text-muted mb-0">Assign Campus Member, Maintenance Staff, Dispatcher, and Administrator roles.</p>
+  </div>
+  <%= link_to "Campus Buildings", admin_buildings_path, class: "btn btn-outline-primary" %>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small text-muted">
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Auth</th>
+          <th>Current Role</th>
+          <th class="text-end">Change Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @users.each do |user| %>
+          <tr>
+            <td class="fw-semibold"><%= user.name %></td>
+            <td class="small"><%= user.email %></td>
+            <td class="small text-muted"><%= user.department.presence || "-" %></td>
+            <td class="small">
+              <% if user.provider.present? %>
+                <span class="badge bg-info-subtle text-info-emphasis">Microsoft SSO</span>
+              <% else %>
+                <span class="badge bg-light text-dark border">Local</span>
+              <% end %>
+            </td>
+            <td>
+              <span class="badge <%= role_badge_class(user.role) %>"><%= user.display_role %></span>
+            </td>
+            <td class="text-end">
+              <%= form_with model: [:admin, user], method: :patch, class: "d-inline-flex gap-2 align-items-center" do |f| %>
+                <%= f.select :role,
+                             User.roles.keys.map { |r| [r.titleize, r] },
+                             {}, class: "form-select form-select-sm" %>
+                <%= f.submit "Update", class: "btn btn-sm btn-primary" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
