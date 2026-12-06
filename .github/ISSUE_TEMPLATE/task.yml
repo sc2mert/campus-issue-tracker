@@ -1,0 +1,29 @@
+name: Task
+description: Technical work required to implement a story.
+title: "[Task] "
+labels: ["task"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      placeholder: |
+        Replace with what needs to be done.
+        Example:
+        Implement the Summary model and migration.
+  - type: textarea
+    id: dod
+    attributes:
+      label: Definition of Done (DoD)
+      placeholder: |
+        Replace with your DoD. Examples:
+        - [ ] Model created with required fields
+        - [ ] Migration runs successfully
+        - [ ] Validation added for required fields
+        - [ ] No console errors
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes (optional)
+      placeholder: | 
+        Optional. Example: Part of Story #10.

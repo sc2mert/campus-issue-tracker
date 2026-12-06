@@ -1,0 +1,39 @@
+name: Bug Report
+description: Report incorrect or unexpected behavior.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      placeholder: |
+        Replace with your bug description.
+        Example:
+        The summary form crashes with a 500 error when the title is empty.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        Replace with steps. Example:
+        1. Go to /summaries/new
+        2. Leave fields empty
+        3. Click "Save"
+        4. Error appears
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      placeholder: |
+        Replace with what SHOULD happen.
+        Example:
+        Form shows an error saying "Title can't be blank".
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes (optional)
+      placeholder: |
+        Optional: environment, browser, logs.
+        Example:
+        Bug happens only in Firefox.

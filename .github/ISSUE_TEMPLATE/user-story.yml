@@ -1,0 +1,46 @@
+name: User Story
+description: Describe a feature from the user's perspective.
+title: "[Story] "
+labels: ["story"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: User Story (classical format)
+      description: Replace placeholders. This is user-focused, not technical.
+      placeholder: |
+        As a <type of user>,
+        I want <some functionality>,
+        so that <I get this benefit>.
+
+        Example:
+        As a professor,
+        I want to create class summaries,
+        so that students can review what we covered.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria (behavior, NOT tasks)
+      description: Describe what must be true for this story to be considered done.
+      placeholder: |
+        Replace with your criteria. Examples:
+        - [ ] A form is available to create a summary
+        - [ ] Required fields show validation errors
+        - [ ] Only authorized users can access this feature
+        - [ ] The new item appears in the list after creation
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Tasks (link task issues here)
+      description: After creating tasks as separate issues, reference them here.
+      placeholder: |
+        Add tasks here using issue numbers after they are created.
+        Example:
+        - [ ] #23 Create model
+        - [ ] #24 Build controller
+        - [ ] #25 Create form view
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes (optional)
+      placeholder: Optional details, dependencies, or mockups.
