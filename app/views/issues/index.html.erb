@@ -1,0 +1,133 @@
+<% content_for :title, "Campus Issues - IPT Campus Issue Tracker" %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Campus Issues</h1>
+    <p class="text-muted mb-0">Search, filter, upvote, and track reported campus incidents.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <%= link_to map_issues_path(request.query_parameters), class: "btn btn-outline-primary" do %>
+      <i class="bi bi-map me-1"></i> Map View
+    <% end %>
+    <% if policy(Issue).export? %>
+      <%= link_to export_issues_path(request.query_parameters), class: "btn btn-outline-secondary" do %>
+        <i class="bi bi-download me-1"></i> Export CSV
+      <% end %>
+    <% end %>
+    <% if policy(Issue).create? %>
+      <%= link_to new_issue_path, class: "btn btn-primary" do %>
+        <i class="bi bi-plus-circle me-1"></i> Report Issue
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <%= link_to "All (#{@status_counts.values.sum})", issues_path,
+              class: "btn btn-sm #{params[:status].blank? ? 'btn-dark' : 'btn-outline-secondary'}" %>
+  <% Issue::STATUSES.each do |st| %>
+    <%= link_to "#{status_label(st)} (#{@status_counts[st] || 0})",
+                issues_path(request.query_parameters.merge(status: st, page: nil)),
+                class: "btn btn-sm #{params[:status] == st ? 'btn-primary' : 'btn-outline-secondary'}" %>
+  <% end %>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <%= form_with url: issues_path, method: :get, local: true, class: "row g-2 align-items-end" do |f| %>
+      <div class="col-md-4">
+        <%= f.label :q, "Search", class: "form-label small text-muted mb-1" %>
+        <%= f.text_field :q, value: params[:q], class: "form-control",
+                             placeholder: "Search title, location, description, or building..." %>
+      </div>
+
+      <div class="col-6 col-md-2">
+        <%= f.label :category, "Category", class: "form-label small text-muted mb-1" %>
+        <%= f.select :category,
+                     options_for_select([["All Categories", ""]] + Issue::CATEGORIES.map { |c| [category_label(c), c] }, params[:category]),
+                     {}, class: "form-select" %>
+      </div>
+
+      <div class="col-6 col-md-2">
+        <%= f.label :building_id, "Building", class: "form-label small text-muted mb-1" %>
+        <%= f.select :building_id,
+                     options_for_select([["All Buildings", ""]] + @buildings.map { |b| [b.display_name, b.id] }, params[:building_id]),
+                     {}, class: "form-select" %>
+      </div>
+
+      <div class="col-6 col-md-2">
+        <%= f.label :priority, "Priority", class: "form-label small text-muted mb-1" %>
+        <%= f.select :priority,
+                     options_for_select([["All Priorities", ""]] + Issue::PRIORITIES.map { |p| [p.titleize, p] }, params[:priority]),
+                     {}, class: "form-select" %>
+      </div>
+
+      <div class="col-6 col-md-2">
+        <%= f.label :sort, "Sort", class: "form-label small text-muted mb-1" %>
+        <%= f.select :sort,
+                     options_for_select([["Newest", "newest"], ["Most Upvoted", "most_upvoted"], ["Highest Priority", "priority"], ["Oldest", "oldest"]], params[:sort]),
+                     {}, class: "form-select" %>
+      </div>
+
+      <%= hidden_field_tag :status, params[:status] if params[:status].present? %>
+
+      <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+        <%= link_to "Reset", issues_path, class: "btn btn-outline-secondary btn-sm" %>
+        <%= f.submit "Apply Filters", class: "btn btn-primary btn-sm px-3" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<% if @issues.any? %>
+  <div class="row g-3">
+    <% @issues.each do |issue| %>
+      <div class="col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100 issue-card">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <span class="badge <%= status_badge_class(issue.status) %>"><%= status_label(issue.status) %></span>
+              <span class="badge <%= priority_badge_class(issue.priority) %>"><%= issue.priority.titleize %></span>
+            </div>
+
+            <h2 class="h5 fw-semibold mb-1">
+              <%= link_to issue.title, issue_path(issue), class: "text-decoration-none text-dark stretched-link" %>
+            </h2>
+
+            <div class="small text-muted mb-2">
+              <i class="bi <%= category_icon(issue.category) %> me-1"></i><%= category_label(issue.category) %>
+              &middot;
+              <i class="bi bi-geo-alt me-1"></i><%= issue.building.code %> (<%= issue.location %>)
+            </div>
+
+            <p class="text-muted small mb-3 flex-grow-1">
+              <%= truncate(issue.description, length: 120) %>
+            </p>
+
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top small text-muted">
+              <span>
+                <i class="bi bi-person me-1"></i><%= issue.reporter.name %>
+              </span>
+              <span class="fw-semibold text-primary">
+                <i class="bi bi-hand-thumbs-up me-1"></i><%= issue.upvotes_count %>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="d-flex justify-content-center mt-4">
+    <%= paginate @issues %>
+  </div>
+<% else %>
+  <div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+      <i class="bi bi-search fs-1 text-muted d-block mb-2"></i>
+      <h2 class="h5 fw-semibold">No matching issues found</h2>
+      <p class="text-muted small mb-3">Try clearing your search terms or adjusting the filters.</p>
+      <%= link_to "Clear Filters", issues_path, class: "btn btn-outline-primary btn-sm" %>
+    </div>
+  </div>
+<% end %>

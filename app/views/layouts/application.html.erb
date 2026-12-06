@@ -1,29 +1,129 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title><%= content_for(:title) || "Campus Issue Tracker" %></title>
+    <title><%= content_for(:title) || "IPT Campus Issue Tracker" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Campus Issue Tracker">
-    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="IPT Campus Issue Tracker">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
 
   <body>
-    <%= yield %>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-campus shadow-sm">
+      <div class="container">
+        <%= link_to root_path, class: "navbar-brand fw-bold d-flex align-items-center gap-2" do %>
+          <i class="bi bi-building-exclamation"></i>
+          <span>Campus Issue Tracker</span>
+        <% end %>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <%= link_to "Dashboard", root_path, class: nav_link_class(root_path) %>
+            </li>
+            <li class="nav-item">
+              <%= link_to "Issues", issues_path, class: nav_link_class(issues_path) %>
+            </li>
+            <li class="nav-item">
+              <%= link_to "Campus Map", map_issues_path, class: nav_link_class(map_issues_path) %>
+            </li>
+
+            <% if user_signed_in? && current_user.staff? %>
+              <li class="nav-item">
+                <%= link_to "Triage Queue", triage_issues_path, class: nav_link_class(triage_issues_path) %>
+              </li>
+              <li class="nav-item">
+                <%= link_to "SIGQ Analytics", analytics_path, class: nav_link_class(analytics_path) %>
+              </li>
+            <% end %>
+
+            <% if user_signed_in? && current_user.admin? %>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle px-3" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Admin
+                </a>
+                <ul class="dropdown-menu">
+                  <li><%= link_to "Users & Roles", admin_users_path, class: "dropdown-item" %></li>
+                  <li><%= link_to "Campus Buildings", admin_buildings_path, class: "dropdown-item" %></li>
+                </ul>
+              </li>
+            <% end %>
+          </ul>
+
+          <div class="d-flex align-items-center gap-2">
+            <% if user_signed_in? %>
+              <%= link_to new_issue_path, class: "btn btn-success btn-sm fw-medium" do %>
+                <i class="bi bi-plus-circle me-1"></i> Report Issue
+              <% end %>
+
+              <div class="dropdown">
+                <button class="btn btn-outline-light btn-sm dropdown-toggle d-flex align-items-center gap-2"
+                        type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="bi bi-person-circle"></i>
+                  <span><%= current_user.name %></span>
+                  <span class="badge <%= role_badge_class(current_user.role) %>"><%= current_user.role.titleize %></span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li class="dropdown-header small text-muted"><%= current_user.email %></li>
+                  <li><%= link_to "Account Settings", edit_user_registration_path, class: "dropdown-item" %></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <%= button_to "Sign out", destroy_user_session_path, method: :delete,
+                                  class: "dropdown-item text-danger", data: { turbo: false } %>
+                  </li>
+                </ul>
+              </div>
+            <% else %>
+              <%= link_to "Sign in", new_user_session_path, class: "btn btn-outline-light btn-sm" %>
+              <%= link_to "Sign up", new_user_registration_path, class: "btn btn-light btn-sm text-primary fw-semibold" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      <% if notice.present? %>
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+          <i class="bi bi-check-circle-fill me-2"></i><%= notice %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      <% end %>
+
+      <% if alert.present? %>
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i><%= alert %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      <% end %>
+
+      <%= yield %>
+    </main>
+
+    <footer class="bg-white border-top py-3 mt-4">
+      <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-muted">
+        <div>
+          <strong>IPT Campus Issue Tracker</strong> &middot; Maintenance &amp; SIGQ Traceability Portal
+        </div>
+        <div class="d-flex gap-3">
+          <%= link_to "Public API (Issues)", api_v1_issues_path, class: "text-decoration-none text-muted" %>
+          <%= link_to "Public API (Metrics)", api_v1_metrics_path, class: "text-decoration-none text-muted" %>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>

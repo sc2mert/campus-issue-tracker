@@ -1,15 +1,40 @@
 Rails.application.routes.draw do
-  devise_for :users
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
-
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  devise_for :users, controllers: {
+    omniauth_callbacks: "users/omniauth_callbacks"
+  }
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  root "dashboard#index"
+
+  resources :issues do
+    collection do
+      get :map
+      get :triage
+      get :export
+    end
+
+    member do
+      patch :update_status
+      patch :assign
+    end
+
+    resources :comments, only: %i[create destroy]
+    resource :upvote, only: %i[create destroy]
+  end
+
+  get "analytics", to: "analytics#index"
+  get "analytics/export", to: "analytics#export"
+
+  namespace :admin do
+    resources :users, only: %i[index update]
+    resources :buildings
+  end
+
+  namespace :api do
+    namespace :v1 do
+      resources :issues, only: %i[index show]
+      get "metrics", to: "metrics#index"
+    end
+  end
 end

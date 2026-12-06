@@ -1,0 +1,67 @@
+<% content_for :title, "Campus Map - IPT Campus Issue Tracker" %>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Campus Issue Map</h1>
+    <p class="text-muted mb-0">Geolocated overview of reported maintenance, IT, and safety incidents.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <%= link_to issues_path(request.query_parameters), class: "btn btn-outline-secondary" do %>
+      <i class="bi bi-list-ul me-1"></i> List View
+    <% end %>
+    <% if policy(Issue).create? %>
+      <%= link_to new_issue_path, class: "btn btn-primary" do %>
+        <i class="bi bi-plus-circle me-1"></i> Report Issue
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body py-3">
+    <%= form_with url: map_issues_path, method: :get, local: true, class: "row g-2 align-items-end" do |f| %>
+      <div class="col-md-4">
+        <%= f.text_field :q, value: params[:q], class: "form-control form-control-sm",
+                             placeholder: "Search issues on map..." %>
+      </div>
+      <div class="col-6 col-md-2">
+        <%= f.select :status,
+                     options_for_select([["All Statuses", ""]] + Issue::STATUSES.map { |s| [status_label(s), s] }, params[:status]),
+                     {}, class: "form-select form-select-sm" %>
+      </div>
+      <div class="col-6 col-md-2">
+        <%= f.select :category,
+                     options_for_select([["All Categories", ""]] + Issue::CATEGORIES.map { |c| [category_label(c), c] }, params[:category]),
+                     {}, class: "form-select form-select-sm" %>
+      </div>
+      <div class="col-6 col-md-2">
+        <%= f.select :building_id,
+                     options_for_select([["All Buildings", ""]] + @buildings.map { |b| [b.display_name, b.id] }, params[:building_id]),
+                     {}, class: "form-select form-select-sm" %>
+      </div>
+      <div class="col-6 col-md-2 d-flex gap-2">
+        <%= f.submit "Filter", class: "btn btn-primary btn-sm flex-grow-1" %>
+        <%= link_to "Reset", map_issues_path, class: "btn btn-outline-secondary btn-sm" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 small">
+      <span class="text-muted">Showing <strong><%= @issues.size %></strong> geolocated issues</span>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge bg-danger-subtle text-danger-emphasis">Open</span>
+        <span class="badge bg-warning-subtle text-warning-emphasis">In Progress</span>
+        <span class="badge bg-success-subtle text-success-emphasis">Resolved</span>
+        <span class="badge bg-secondary-subtle text-secondary-emphasis">Closed</span>
+      </div>
+    </div>
+
+    <div data-controller="map"
+         data-map-markers-value="<%= map_markers_json(@issues) %>">
+      <div data-map-target="canvas" class="campus-map campus-map-tall"></div>
+    </div>
+  </div>
+</div>
