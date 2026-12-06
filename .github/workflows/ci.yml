@@ -76,4 +76,6 @@ jobs:
         uses: browser-actions/setup-chrome@v1
 
       - name: Run system tests
+        env:
+          DISABLE_SIMPLECOV: "1"
         run: bin/rails test:system

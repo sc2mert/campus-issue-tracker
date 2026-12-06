@@ -1,9 +1,11 @@
-require "simplecov"
-SimpleCov.start "rails" do
-  skip "/test/"
-  skip "/config/"
-  skip "/db/"
-  minimum_coverage 80
+unless ENV["DISABLE_SIMPLECOV"] == "1"
+  require "simplecov"
+  SimpleCov.start "rails" do
+    skip "/test/"
+    skip "/config/"
+    skip "/db/"
+    minimum_coverage 80
+  end
 end
 
 ENV["RAILS_ENV"] ||= "test"
