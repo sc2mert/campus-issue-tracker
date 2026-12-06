@@ -11,13 +11,19 @@ module Admin
       @user = User.find(params[:id])
       authorize @user
 
-      user_params = params.require(:user).permit(:role)
-      if @user == current_user && user_params[:role] != "admin" && User.admin.count <= 1
+      new_role = params.require(:user)[:role].to_s
+      unless User.roles.key?(new_role)
+        redirect_to admin_users_path, alert: "Invalid role selected."
+        return
+      end
+
+      if @user == current_user && new_role != "admin" && User.admin.count <= 1
         redirect_to admin_users_path, alert: "Cannot remove admin role from the last administrator."
         return
       end
 
-      if @user.update(user_params)
+      @user.role = new_role
+      if @user.save
         redirect_to admin_users_path, notice: "Updated role for #{@user.name} to #{@user.display_role}."
       else
         redirect_to admin_users_path, alert: @user.errors.full_messages.to_sentence

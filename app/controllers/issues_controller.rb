@@ -22,7 +22,8 @@ class IssuesController < ApplicationController
     @issues = policy_scope(Issue)
               .filter_and_search(search_params)
               .includes(:building, :reporter, :assignee)
-              .where.not(latitude: nil, longitude: nil)
+              .where.not(latitude: nil)
+              .where.not(longitude: nil)
               .order(created_at: :desc)
   end
 
@@ -55,6 +56,10 @@ class IssuesController < ApplicationController
     authorize @issue
   end
 
+  def edit
+    authorize @issue
+  end
+
   def create
     @issue = current_user.reported_issues.build
     authorize @issue
@@ -65,10 +70,6 @@ class IssuesController < ApplicationController
     else
       render :new, status: :unprocessable_content
     end
-  end
-
-  def edit
-    authorize @issue
   end
 
   def update
@@ -91,9 +92,9 @@ class IssuesController < ApplicationController
     authorize @issue, :update_status?
 
     if @issue.update(params.require(:issue).permit(:status))
-      redirect_back fallback_location: @issue, notice: "Issue status updated to #{@issue.status.humanize}."
+      redirect_back_or_to(@issue, notice: "Issue status updated to #{@issue.status.humanize}.")
     else
-      redirect_back fallback_location: @issue, alert: @issue.errors.full_messages.to_sentence
+      redirect_back_or_to(@issue, alert: @issue.errors.full_messages.to_sentence)
     end
   end
 
@@ -102,9 +103,9 @@ class IssuesController < ApplicationController
     permitted = params.require(:issue).permit(:assignee_id, :priority, :scheduled_for)
 
     if @issue.update(permitted)
-      redirect_back fallback_location: @issue, notice: "Issue assignment and priority updated."
+      redirect_back_or_to(@issue, notice: "Issue assignment and priority updated.")
     else
-      redirect_back fallback_location: @issue, alert: @issue.errors.full_messages.to_sentence
+      redirect_back_or_to(@issue, alert: @issue.errors.full_messages.to_sentence)
     end
   end
 

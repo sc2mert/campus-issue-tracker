@@ -20,18 +20,11 @@ class Issue < ApplicationRecord
   has_many_attached :photos
 
   pg_search_scope :search_full_text,
-                  against: {
-                    title: "A",
-                    location: "A",
-                    description: "B"
-                  },
-                  associated_against: {
-                    building: %i[name code],
-                    reporter: %i[name]
-                  },
+                  against: { title: "A", location: "A", description: "B" },
+                  associated_against: { building: %i[name code], reporter: %i[name] },
                   using: {
                     tsearch: { prefix: true, dictionary: "english", any_word: true },
-                    trigram: { threshold: 0.25 }
+                    trigram: { threshold: 0.3, word_similarity: true }
                   }
 
   validates :title, presence: true, length: { minimum: 4, maximum: 160 }
@@ -82,7 +75,12 @@ class Issue < ApplicationRecord
     when "oldest"
       order(created_at: :asc)
     when "priority"
-      order(Arel.sql("CASE priority WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, created_at DESC"))
+      order(
+        Arel.sql(
+          "CASE priority WHEN 'critical' THEN 0 WHEN 'high' THEN 1 " \
+          "WHEN 'medium' THEN 2 ELSE 3 END, created_at DESC"
+        )
+      )
     else
       order(created_at: :desc)
     end
@@ -107,6 +105,14 @@ class Issue < ApplicationRecord
     return false unless user
 
     issue_upvotes.exists?(user_id: user.id)
+  end
+
+  def self.average_resolution_hours(collection = all)
+    resolved_records = collection.where.not(resolved_at: nil)
+    return 0.0 unless resolved_records.exists?
+
+    avg_seconds = resolved_records.average(Arel.sql("EXTRACT(EPOCH FROM (resolved_at - created_at))"))
+    (avg_seconds.to_f / 3600.0).round(1)
   end
 
   def self.to_csv(collection)
@@ -159,17 +165,13 @@ class Issue < ApplicationRecord
   def validate_photos
     return unless photos.attached?
 
-    if photos.size > MAX_PHOTO_COUNT
-      errors.add(:photos, "cannot exceed #{MAX_PHOTO_COUNT} images per issue")
-    end
+    errors.add(:photos, "cannot exceed #{MAX_PHOTO_COUNT} images per issue") if photos.size > MAX_PHOTO_COUNT
 
     photos.each do |photo|
       unless ALLOWED_PHOTO_TYPES.include?(photo.blob.content_type)
         errors.add(:photos, "must be PNG, JPEG, or WebP images")
       end
-      if photo.blob.byte_size > MAX_PHOTO_SIZE
-        errors.add(:photos, "must each be smaller than 5 MB")
-      end
+      errors.add(:photos, "must each be smaller than 5 MB") if photo.blob.byte_size > MAX_PHOTO_SIZE
     end
   end
 end

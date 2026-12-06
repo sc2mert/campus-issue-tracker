@@ -1,0 +1,58 @@
+broken_projector:
+  title: Broken projector in Auditorium A
+  description: HDMI signal drops every few minutes during lectures.
+  location: Auditorium A.0.01
+  status: open
+  priority: high
+  category: it
+  building: building_a
+  reporter: member
+  latitude: 39.600150
+  longitude: -8.389520
+  upvotes_count: 1
+  public_visibility: true
+
+ac_leak:
+  title: Air conditioning water leak
+  description: Condensation is dripping onto the floor near bench 3.
+  location: Lab B.1.04
+  status: in_progress
+  priority: critical
+  category: maintenance
+  building: building_b
+  reporter: member
+  assignee: maintenance
+  latitude: 39.600620
+  longitude: -8.388740
+  upvotes_count: 0
+  public_visibility: true
+
+internal_security_alert:
+  title: Restricted server room lock fault
+  description: Electronic latch requires internal inspection by security staff.
+  location: Server Room B.0.02
+  status: open
+  priority: critical
+  category: security
+  building: building_b
+  reporter: dispatcher
+  latitude: 39.600600
+  longitude: -8.388700
+  upvotes_count: 0
+  public_visibility: false
+
+resolved_door:
+  title: Library door sensor calibration
+  description: Automatic sliding door opening delay has been recalibrated.
+  location: Entrance Vestibule
+  status: resolved
+  priority: low
+  category: maintenance
+  building: building_a
+  reporter: other_member
+  assignee: maintenance
+  latitude: 39.600180
+  longitude: -8.389550
+  resolved_at: <%= 1.day.ago.iso8601 %>
+  upvotes_count: 0
+  public_visibility: true

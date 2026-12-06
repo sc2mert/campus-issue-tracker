@@ -13,6 +13,10 @@ module Admin
       authorize @building
     end
 
+    def edit
+      authorize @building
+    end
+
     def create
       @building = Building.new(building_params)
       authorize @building
@@ -22,10 +26,6 @@ module Admin
       else
         render :new, status: :unprocessable_content
       end
-    end
-
-    def edit
-      authorize @building
     end
 
     def update
